@@ -16,6 +16,7 @@
 
 package com.android.systemui.statusbar.core
 
+import com.android.systemui.statusbar.policy.BurnInProtectionController
 import android.view.Display
 import android.view.View
 import com.android.app.tracing.coroutines.launchTraced as launch
@@ -83,6 +84,7 @@ constructor(
     private val shadeSurface: ShadeSurface,
     private val bubblesOptional: Optional<Bubbles>,
     private val dumpManager: DumpManager,
+    private val burnInProtectionController: BurnInProtectionController,
     powerInteractor: PowerInteractor,
     primaryBouncerInteractor: PrimaryBouncerInteractor,
 ) : Dumpable {
@@ -219,6 +221,9 @@ constructor(
                     // a heads-up notification was being displayed and should continue being
                     // displayed).
                     shadeSurface.updateExpansionAndVisibility()
+                    burnInProtectionController.setPhoneStatusBarView(
+                        statusBarViewController.getPhoneStatusBarView()
+                    )
                 }
             }
     }

@@ -385,6 +385,10 @@ private constructor(
         darkIconDispatcher.removeDarkReceiver(clockRight)
     }
 
+    fun getPhoneStatusBarView(): PhoneStatusBarView {
+        return mView
+    }
+
     @Deprecated(
         "This touch handler will be unused once StatusBarEventForwardingModernization is enabled"
     )

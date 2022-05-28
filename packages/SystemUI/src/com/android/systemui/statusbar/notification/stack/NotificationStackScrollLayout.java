@@ -1028,8 +1028,6 @@ public class NotificationStackScrollLayout
                 return;
             }
 
-            final int innerWidth = viewWidth - mMinimumPaddings * 2;
-            mSidePaddings = mMinimumPaddings + calculateExtraSidePaddingToAlignToTile(innerWidth);
         }
     }
 

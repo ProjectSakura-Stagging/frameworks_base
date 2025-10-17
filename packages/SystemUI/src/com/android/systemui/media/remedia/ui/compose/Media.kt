@@ -307,6 +307,11 @@ private fun CardCarouselContent(
             }
         }
     }
+    LaunchedEffect(pagerState.currentPage, viewModel.cards.size) {
+        if (pagerState.currentPage < viewModel.cards.size) {
+            viewModel.onCardSelected(pagerState.currentPage)
+        }
+    }
     var isFalseTouchDetected: Boolean by
         remember(behavior.isCarouselScrollFalseTouch) { mutableStateOf(false) }
     val isSwipingEnabled = behavior.isCarouselScrollingEnabled && !isFalseTouchDetected

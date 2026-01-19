@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
 package com.android.systemui.bouncer.ui.composable
 
 import android.app.AlertDialog
@@ -61,8 +63,10 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -990,35 +994,44 @@ private fun UserSwitcherDropdownMenu(
 ) {
     val context = LocalContext.current
 
-    DropdownMenu(
-        expanded = isExpanded,
-        onDismissRequest = onDismissed,
-        offset = DpOffset(x = 0.dp, y = -UserSwitcherDropdownHeight),
-        modifier = Modifier.width(dropDownWidth).sysuiResTag("user_list_dropdown"),
-        shape = RoundedCornerShape(28.dp),
+    // TODO(b/303071855): once the FR is fixed, remove this composition local override.
+    MaterialExpressiveTheme(
+        colorScheme =
+            MaterialTheme.colorScheme.copy(
+                surface = MaterialTheme.colorScheme.surfaceContainerHighest
+            ),
+        motionScheme = MotionScheme.expressive(),
     ) {
-        items.forEach { userSwitcherDropdownItem ->
-            DropdownMenuItem(
-                modifier = Modifier.sysuiResTag("user_switcher_item"),
-                leadingIcon = {
-                    Icon(
-                        icon = userSwitcherDropdownItem.icon,
-                        tint = Color.Unspecified, // Preserve the icon's original colors.
-                        modifier = Modifier.size(28.dp),
-                    )
-                },
-                text = {
-                    Text(
-                        text = checkNotNull(userSwitcherDropdownItem.text.loadText(context)),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                },
-                onClick = {
-                    onDismissed()
-                    userSwitcherDropdownItem.onClick()
-                },
-            )
+        DropdownMenu(
+            expanded = isExpanded,
+            onDismissRequest = onDismissed,
+            offset = DpOffset(x = 0.dp, y = -UserSwitcherDropdownHeight),
+            modifier = Modifier.width(dropDownWidth).sysuiResTag("user_list_dropdown"),
+            shape = RoundedCornerShape(28.dp),
+        ) {
+            items.forEach { userSwitcherDropdownItem ->
+                DropdownMenuItem(
+                    modifier = Modifier.sysuiResTag("user_switcher_item"),
+                    leadingIcon = {
+                        Icon(
+                            icon = userSwitcherDropdownItem.icon,
+                            tint = Color.Unspecified, // Preserve the icon's original colors.
+                            modifier = Modifier.size(28.dp),
+                        )
+                    },
+                    text = {
+                        Text(
+                            text = checkNotNull(userSwitcherDropdownItem.text.loadText(context)),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    },
+                    onClick = {
+                        onDismissed()
+                        userSwitcherDropdownItem.onClick()
+                    },
+                )
+            }
         }
     }
 }

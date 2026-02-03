@@ -1552,6 +1552,7 @@ private fun DeviceChip(
                             )
                         }
                         .indication(clickInteractionSource, ripple())
+                        .animateContentSize()
                         .padding(horizontal = 8.dp, vertical = 4.dp),
             ) {
                 if (viewModel.isConnecting) {

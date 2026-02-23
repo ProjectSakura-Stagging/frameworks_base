@@ -203,11 +203,16 @@ constructor(
             null
         }
 
+    fun isVoiceCapable(): Boolean {
+        val telephony = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+        return telephony?.isVoiceCapable == true
+    }
+
     override fun availability(user: UserHandle): Flow<Boolean> {
         return flowOf(isTileSupported() && user.identifier == userRepository.mainUserId)
     }
 
     fun isTileSupported(): Boolean {
-        return QsSplitInternetTile.isEnabled && connectivityConstants.hasDataCapabilities
+        return isVoiceCapable() && QsSplitInternetTile.isEnabled && connectivityConstants.hasDataCapabilities
     }
 }

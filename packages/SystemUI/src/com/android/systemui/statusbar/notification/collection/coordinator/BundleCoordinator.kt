@@ -53,8 +53,10 @@ import com.android.systemui.statusbar.notification.collection.listbuilder.plugga
 import com.android.systemui.statusbar.notification.collection.listbuilder.pluggable.NotifFilter
 import com.android.systemui.statusbar.notification.collection.render.BundleBarn
 import com.android.systemui.statusbar.notification.row.data.model.AppData
+import com.android.systemui.statusbar.notification.headsup.HeadsUpManager
 import com.android.systemui.statusbar.notification.shared.NmContextualDisplay
 import com.android.systemui.util.time.SystemClock
+import com.axion.systemui.statusbar.notification.collection.provider.EssentialProvider
 import java.util.concurrent.Executor
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -69,6 +71,8 @@ constructor(
     private val systemClock: SystemClock,
     @Application private val coroutineScope: CoroutineScope,
     @Bundles private val onboardingAffordanceManager: OnboardingAffordanceManager,
+    private val essentialProvider: EssentialProvider,
+    private val headsUpManager: HeadsUpManager,
     private val notificationManager: INotificationManager,
     @Main private val mainExecutor: Executor,
     @Background private val backgroundExecutor: Executor,
@@ -81,6 +85,7 @@ constructor(
             // Use list instead of set to keep fixed order
             override val bundleSpecs: MutableList<BundleSpec> =
                 mutableListOf(
+                    BundleSpec.ESSENTIAL,
                     BundleSpec.NEWS,
                     BundleSpec.SOCIAL_MEDIA,
                     BundleSpec.PROMOTIONS,
@@ -94,6 +99,10 @@ constructor(
              * ListEntry should not be bundled
              */
             override fun getBundleIdOrNull(entry: ListEntry): String? {
+                if (isEssentialEntry(entry)) {
+                    if (isHeadsUpEntry(entry)) return null
+                    return BundleSpec.ESSENTIAL.key
+                }
                 if (isFromDebugApp(entry)) {
                     return BundleSpec.RECOMMENDED.key
                 }
@@ -106,6 +115,26 @@ constructor(
                     return getBundleIdForNotifEntry(summary)
                 }
                 return getBundleIdForNotifEntry(entry as NotificationEntry)
+            }
+
+            private fun isHeadsUpEntry(entry: ListEntry): Boolean {
+                if (entry is GroupEntry) {
+                    return entry.children.any { child ->
+                        headsUpManager.isHeadsUpEntry(child.key)
+                    }
+                }
+                return headsUpManager.isHeadsUpEntry(entry.key)
+            }
+
+            private fun isEssentialEntry(entry: ListEntry): Boolean {
+                if (entry is GroupEntry) {
+                    return entry.children.any { child ->
+                        essentialProvider.isEssentialNotification(child)
+                    }
+                }
+                return essentialProvider.isEssentialNotification(
+                    entry as? NotificationEntry
+                )
             }
 
             private fun isFromDebugApp(entry: ListEntry): Boolean {

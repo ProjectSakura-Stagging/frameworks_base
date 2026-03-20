@@ -145,9 +145,9 @@ public class LogAccessDialogActivity extends Activity implements
         }
         mAlert = null;
 
+        mHandler.removeMessages(MSG_DISMISS_DIALOG);
         super.onDestroy();
     }
-
 
     private boolean readIntentInfo(Intent intent) {
         if (intent == null) {
@@ -257,7 +257,9 @@ public class LogAccessDialogActivity extends Activity implements
         } catch (RemoteException ignored) {
             // Do nothing.
         } finally {
-            mAlert.dismiss();
+            if (mAlert != null && mAlert.isShowing()) {
+                mAlert.dismiss();
+            }
         }
     }
 

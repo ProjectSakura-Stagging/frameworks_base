@@ -188,6 +188,7 @@ import com.android.systemui.qs.panels.ui.compose.infinitegrid.EditModeTileDefaul
 import com.android.systemui.qs.panels.ui.compose.infinitegrid.EditModeTileDefaults.GridBackgroundCornerRadius
 import com.android.systemui.qs.panels.ui.compose.infinitegrid.EditModeTileDefaults.TilePlacementSpec
 import com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberTileShapeMode
+import com.android.systemui.qs.panels.ui.compose.infinitegrid.rememberQSPanelStyle
 import com.android.systemui.qs.panels.ui.compose.selection.InteractiveTileContainer
 import com.android.systemui.qs.panels.ui.compose.selection.MutableSelectionState
 import com.android.systemui.qs.panels.ui.compose.selection.QSDragAnchorsData
@@ -1367,7 +1368,21 @@ private fun Modifier.tileBackground(
     alpha: () -> Float = { 1f },
     color: () -> Color,
 ): Modifier {
+    val panelStyle = rememberQSPanelStyle()
     val shapeMode = rememberTileShapeMode()
+    if (panelStyle || (shapeMode == 4 && iconOnly)) {
+        // Draw a centered circle that fits the tile's min dimension
+        return drawBehind {
+            val border = 0f
+            val diameter = minOf(size.width, size.height) - border
+            val radius = diameter / 2f
+            drawCircle(
+                color = color(),
+                radius = radius,
+                center = Offset(size.width / 2f, size.height / 2f)
+            )
+        }
+    }
     val radius = when (shapeMode) {
         1 -> InactiveTileCornerRadius
         2 -> ActiveTileCornerRadius

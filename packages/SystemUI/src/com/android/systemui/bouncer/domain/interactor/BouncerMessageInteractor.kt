@@ -349,6 +349,7 @@ constructor(
                 }
             }
         val msBeforeReset = secondsBeforeLockoutReset * 1000
+        countDownTimerUtil.cancelTimer()
         countDownTimerUtil.startTimer(msBeforeReset, 1000, callback)
         val countdownUserId = currentUserId
 
@@ -492,6 +493,8 @@ constructor(
                 if (showing) {
                     bouncerMessage
                 } else {
+                    //cancel countdown timer when bouncer is hidden (success unlock or dismiss)
+                    cancelCurrentTimer()
                     null
                 }
             }

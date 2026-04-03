@@ -44,6 +44,12 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -216,10 +222,12 @@ fun ContentScope.Tile(
         val classicStyle = rememberQSPanelStyle()
         val iconShapeKey = rememberQSTileIconShapeKey()
         val labelHide = classicStyle && rememberQSTileLabelHide()
-        val tileHeight = if (!classicStyle || labelHide) {
-            CommonTileDefaults.TileHeight
-        } else {
-            CommonTileDefaults.TileHeight + 8.dp
+        val tileHeight = remember(classicStyle, labelHide) {
+            if (!classicStyle || labelHide) {
+                CommonTileDefaults.TileHeight
+            } else {
+                CommonTileDefaults.TileHeight + 8.dp
+            }
         }
 
         val shapeMode = rememberTileShapeMode()
@@ -809,9 +817,7 @@ fun rememberQSPanelStyle(): Boolean {
     DisposableEffect(contentResolver) {
         val observer = object : ContentObserver(null) {
             override fun onChange(selfChange: Boolean) {
-                context.mainExecutor.execute {
-                    classicStyleEnabled = readPanelStyleEnabled()
-                }
+                classicStyleEnabled = readPanelStyleEnabled()
             }
         }
 

@@ -95,5 +95,20 @@ fun interface BubbleSessionTracker {
                     "unknown"
                 }
             }
+        fun BubbleViewProvider?.getBubblePackageForLogging() = when (this) {
+            is Bubble -> packageName
+            is BubbleOverflow -> "Overflow"
+            null -> {
+                BubbleLog.w("BubbleSessionTracker.getBubblePackageForLogging: null BubbleViewProvider")
+                "null"
+            }
+            else -> {
+                BubbleLog.w(
+                    "BubbleSessionTracker.getBubblePackageForLogging: Unsupported type of BubbleViewProvider with key %s",
+                    getKey()
+                )
+                "unknown"
+            }
+        }
     }
 }

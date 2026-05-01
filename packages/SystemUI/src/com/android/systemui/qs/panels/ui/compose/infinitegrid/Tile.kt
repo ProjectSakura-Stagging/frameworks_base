@@ -18,6 +18,8 @@
 
 package com.android.systemui.qs.panels.ui.compose.infinitegrid
 
+import androidx.compose.ui.unit.dp
+
 import android.content.Context
 import android.content.res.Resources
 import android.database.ContentObserver
@@ -231,6 +233,7 @@ fun ContentScope.Tile(
         }
 
         val shapeMode = rememberTileShapeMode()
+        val animationStyle = rememberQSTileAnimationStyle()
         val wantCircle = shapeMode == 4 && iconOnly
         val tileShape =
             if (wantCircle && !classicStyle) CircleShape
@@ -271,6 +274,9 @@ fun ContentScope.Tile(
         val expandable =
             if (dynamicTargetResolutionEnabled()) tile.expandable
             else remember { Expandable(mutableSetOf()) }
+        val outerShape = if (wantCircle && !classicStyle) RoundedCornerShape(0.dp) else tileShape
+        val outerColor: () -> Color =
+            if (wantCircle || classicStyle) { { Color.Transparent } } else { { animatedColor } }
         Tooltip(
             text = uiState.label,
             modifier = modifier,
@@ -278,19 +284,24 @@ fun ContentScope.Tile(
         ) { modifier ->
             TileExpandable(
                 expandable = expandable,
-                color = { animatedColor },
-                shape = tileShape,
+                color = outerColor,
+                shape = outerShape,
                 squishiness = squishiness,
                 hapticsViewModel = hapticsViewModel,
+                classicStyle = classicStyle,
                 modifier =
                     modifier
                         .then(surfaceRevealModifier)
-                        .borderOnFocus(
-                            color = MaterialTheme.colorScheme.secondary,
-                            tileShape.topEnd,
-                        )
+                        .thenIf(!wantCircle) {
+                            Modifier.borderOnFocus(
+                                color = MaterialTheme.colorScheme.secondary,
+                                outerShape.topEnd,
+                            )
+                        }
                         .sysuiResTag("tile_expandable")
                         .fillMaxWidth()
+                        .height(tileHeight)
+                        .tileToggleAnimation(animationStyle, uiState.state)
                         .bounceable(
                             currentBounceableInfo.bounceable,
                             currentBounceableInfo.previousTile,

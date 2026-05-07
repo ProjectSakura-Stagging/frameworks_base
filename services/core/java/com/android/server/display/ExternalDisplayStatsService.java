@@ -173,19 +173,20 @@ public final class ExternalDisplayStatsService {
          */
         @Override
         public void onReceive(Context context, Intent intent) {
+            final SparseIntArray externalDisplayStatesSnapshot;
             int interactiveDisplaysCount = 0;
             int[] displayIds;
             synchronized (mExternalDisplayStates) {
                 if (mExternalDisplayStates.size() == 0) {
                     return;
                 }
-                displayIds = new int[mExternalDisplayStates.size()];
-                for (var i = 0; i < mExternalDisplayStates.size(); i++) {
-                    displayIds[i] = mExternalDisplayStates.keyAt(i);
-                }
+                // Snapshot display IDs while holding the lock, and call isInteractive()
+                // outside the lock to avoid lock inversion with DisplayManagerService.
+                externalDisplayStatesSnapshot = mExternalDisplayStates.clone();
             }
-            for (var displayId : displayIds) {
-                if (mInjector.isInteractive(displayId)) {
+
+            for (var i = 0; i < externalDisplayStatesSnapshot.size(); i++) {
+                if (mInjector.isInteractive(externalDisplayStatesSnapshot.keyAt(i))) {
                     interactiveDisplaysCount++;
                 }
             }

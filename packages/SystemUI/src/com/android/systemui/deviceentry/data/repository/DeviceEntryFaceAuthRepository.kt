@@ -531,12 +531,36 @@ constructor(
             }
 
             override fun onAuthenticationSucceeded(result: FaceManager.AuthenticationResult) {
+                if (!isFaceAuthResultValid(result)) {
+                    _isCurrentUserAuthenticated.value = false
+                    faceAuthLogger.ignoredFaceAuthTrigger(
+                        null,
+                        "face auth result is no longer valid",
+                    )
+                    onFaceAuthRequestCompleted()
+                    return
+                }
+                // Update _isCurrentUserAuthenticated before _authenticationStatus is updated. There are
+                // consumers that receive the face authentication updates through a long chain of
+                // callbacks
+                // _authenticationStatus -> KeyguardUpdateMonitor -> KeyguardStateController ->
+                // onUnlockChanged
+                // These consumers then query the isAuthenticated boolean. This makes sure that the
+                // boolean is updated to new value before the event is propagated.
+                // TODO (b/310592822): once all consumers can use the new system directly, we don't
+                //  have to worry about this ordering.
                 _isCurrentUserAuthenticated.value = result.userId == currentUserId
                 _authenticationStatus.value = SuccessFaceAuthenticationStatus(result)
                 faceAuthLogger.faceAuthSuccess(result)
                 onFaceAuthRequestCompleted()
             }
         }
+
+    private fun isFaceAuthResultValid(result: FaceManager.AuthenticationResult) =
+        _isAuthRunning.value &&
+            canRunFaceAuth.value &&
+            !cancellationInProgress.value &&
+            result.userId == currentUserId
 
     private fun handleFaceHardwareError() {
         if (retryCount < HAL_ERROR_RETRY_MAX) {

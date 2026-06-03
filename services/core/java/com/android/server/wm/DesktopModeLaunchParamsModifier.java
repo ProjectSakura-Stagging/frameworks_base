@@ -26,6 +26,7 @@ import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_INSTANCE;
 import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_INSTANCE_PER_TASK;
 import static android.content.pm.ActivityInfo.LAUNCH_SINGLE_TASK;
 
+import static com.android.internal.protolog.common.LogLevel.VERBOSE;
 import static com.android.server.wm.DesktopModeHelper.canEnterDesktopMode;
 import static com.android.server.wm.LaunchParamsUtil.getPreferredLaunchTaskDisplayArea;
 
@@ -89,6 +90,12 @@ class DesktopModeLaunchParamsModifier extends DefaultLaunchParamsModifier {
         mResult = result;
         outputLog();
         return result;
+    }
+
+    private StringBuilder mLogBuilder;
+
+    private static boolean isLaunchParamsLoggingEnabled() {
+        return ProtoLog.isEnabled(WmProtoLogGroups.WM_DEBUG_TASKS_LAUNCH_PARAMS, VERBOSE);
     }
 
     private int calculate(@Nullable Task task, @Nullable ActivityInfo.WindowLayout layout,
@@ -630,5 +637,24 @@ class DesktopModeLaunchParamsModifier extends DefaultLaunchParamsModifier {
     private boolean isClosingExitingInstance(int intentFlags) {
         return (intentFlags & FLAG_ACTIVITY_CLEAR_TASK) != 0
                 || (intentFlags & FLAG_ACTIVITY_MULTIPLE_TASK) == 0;
+    }
+
+    private void initLogBuilder(int phase, Task task, ActivityRecord activity) {
+        if (!isLaunchParamsLoggingEnabled()) {
+            mLogBuilder = null;
+            return;
+        }
+        mLogBuilder = new StringBuilder("DesktopModeLaunchParamsModifier: phase= " + phase
+                + " task=" + task + " activity=" + activity);
+    }
+
+    private void appendLog(String format, Object... args) {
+        if (mLogBuilder == null) return;
+        mLogBuilder.append(" ").append(String.format(format, args));
+    }
+
+    private void outputLog() {
+        if (mLogBuilder == null) return;
+        ProtoLog.v(WmProtoLogGroups.WM_DEBUG_TASKS_LAUNCH_PARAMS, "%s", mLogBuilder.toString());
     }
 }

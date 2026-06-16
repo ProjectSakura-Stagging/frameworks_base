@@ -17,6 +17,7 @@
 package com.android.systemui.statusbar.phone;
 
 import static android.app.StatusBarManager.SESSION_KEYGUARD;
+import com.android.systemui.tuner.TunerService;
 import static android.app.StatusBarManager.WINDOW_STATE_SHOWING;
 import static android.app.StatusBarManager.WindowVisibleState;
 import static android.service.quickaccesswallet.Flags.launchWalletOptionOnPowerDoubleTap;
@@ -519,6 +520,7 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
     };
 
     private final SysuiStatusBarStateController mStatusBarStateController;
+    private final TunerService mTunerService;
 
     private final ActivityTransitionAnimator mActivityTransitionAnimator;
     private final NotificationLaunchAnimatorControllerProvider mNotificationAnimationProvider;
@@ -567,6 +569,7 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
     public CentralSurfacesImpl(
             Context context,
             NotificationsController notificationsController,
+            TunerService tunerService,
             FragmentService fragmentService,
             LightBarController lightBarController,
             AutoHideController autoHideController,
@@ -669,6 +672,7 @@ public class CentralSurfacesImpl implements CoreStartable, CentralSurfaces,
     ) {
         mContext = context;
         mNotificationsController = notificationsController;
+        mTunerService = tunerService;
         mFragmentService = fragmentService;
         mLightBarController = lightBarController;
         mAutoHideController = autoHideController;
